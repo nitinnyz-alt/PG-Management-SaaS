@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PG Management</title>
+  <link rel="stylesheet" href="styles.css?v=room-actions-position-v6">
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <p class="eyebrow">PG Management</p>
+      <h1>Tenant Dashboard</h1>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="analyticsButton" class="header-settings-button">Analytics</button>
+      <button type="button" id="reportsButton" class="header-settings-button">Reports</button>
+      <button type="button" id="settingsButton" class="header-settings-button">Settings</button>
+      <button type="button" id="logoutButton" class="header-settings-button">Sign Out</button>
+    </div>
+  </header>
+
+  <nav class="app-tabs" aria-label="Main sections">
+    <button type="button" id="tenantsTab" class="app-tab active">Tenants</button>
+    <button type="button" id="roomsTab" class="app-tab">Rooms</button>
+    <button type="button" id="expensesTab" class="app-tab">Expenses</button>
+    <button type="button" id="staffTab" class="app-tab">Staff</button>
+  </nav>
+
+  <section class="building-toolbar" aria-label="Building selector">
+    <div class="building-profile">
+      <div class="building-avatar-wrap">
+        <button type="button" id="buildingAvatar" class="building-avatar" aria-label="Building profile image">DB</button>
+        <div id="buildingPhotoMenu" class="building-photo-menu" aria-hidden="true">
+          <button type="button" id="changeBuildingPhoto" class="avatar-action">Change Photo</button>
+          <button type="button" id="removeBuildingPhoto" class="avatar-action danger-link">Remove Photo</button>
+        </div>
+        <input type="file" id="buildingPhotoInput" class="hidden" accept="image/png,image/jpeg,image/webp">
+      </div>
+      <div class="building-profile-copy">
+        <div class="building-current">
+          <span>Current Building</span>
+          <strong id="currentBuildingName">Default Building</strong>
+        </div>
+      </div>
+    </div>
+    <div class="building-controls">
+      <select id="buildingSelect" aria-label="Select building"></select>
+      <button type="button" id="addBuildingButton" class="small-button">Add Building</button>
+      <button type="button" id="editBuildingButton" class="small-button secondary-action">Edit Building</button>
+    </div>
+  </section>
+
+  <main id="tenantsSection" class="container app-section active-section">
+    <section class="analytics-section" aria-label="Dashboard analytics">
+      <div class="analytics-card" data-dashboard-card="totalTenants">
+        <span>Total Tenants</span>
+        <strong id="analyticsTotalTenants">0</strong>
+      </div>
+      <div class="analytics-card" data-dashboard-card="occupiedRooms">
+        <span>Occupied Rooms</span>
+        <strong id="analyticsOccupiedRooms">0</strong>
+      </div>
+      <div class="analytics-card" data-dashboard-card="rentCollection">
+        <span>Rent Collection</span>
+        <strong id="analyticsRentCollected">Rs. 0</strong>
+      </div>
+      <div class="analytics-card" data-dashboard-card="pendingRent">
+        <span>Pending Rent</span>
+        <strong id="analyticsPendingRent">Rs. 0</strong>
+      </div>
+      <div class="analytics-card" data-dashboard-card="totalExpenses">
+        <span>Total Expenses</span>
+        <strong id="analyticsMonthlyExpenses">Rs. 0</strong>
+      </div>
+      <div class="analytics-card" data-dashboard-card="staffExpense">
+        <span>Staff Expense</span>
+        <strong id="analyticsStaffExpense">Rs. 0</strong>
+      </div>
+      <div class="analytics-card" data-dashboard-card="rationExpense">
+        <span>Ration Expense</span>
+        <strong id="analyticsRationExpense">Rs. 0</strong>
+      </div>
+      <div class="analytics-card profit-card" data-dashboard-card="estimatedProfit">
+        <span>Estimated Profit</span>
+        <strong id="analyticsMonthlyProfit">Rs. 0</strong>
+      </div>
+    </section>
+
+    <section class="dashboard" aria-label="Dashboard summary">
+      <div class="stat-card" data-dashboard-card="totalTenants">
+        <span>Total Tenants</span>
+        <strong id="totalTenants">0</strong>
+      </div>
+      <div class="stat-card" data-dashboard-card="rentCollection">
+        <span>Total Rent</span>
+        <div class="amount-row">
+          <strong id="totalRent">₹ ******</strong>
+          <button type="button" class="privacy-toggle" onclick="toggleVisibility()" aria-label="Show amounts">◉</button>
+        </div>
+      </div>
+      <div class="stat-card" data-dashboard-card="pendingRent">
+        <span>Total Pending Rent</span>
+        <div class="amount-row">
+          <strong id="pendingRent">₹ ******</strong>
+          <button type="button" class="privacy-toggle" onclick="toggleVisibility()" aria-label="Show amounts">◉</button>
+        </div>
+      </div>
+      <div class="stat-card" data-dashboard-card="pendingRent">
+        <span>Unpaid Tenants</span>
+        <strong id="unpaidTenants">0</strong>
+      </div>
+      <div class="stat-card" data-dashboard-card="electricityCollection">
+        <span>Electricity Collection</span>
+        <div class="amount-row">
+          <strong id="electricityCollection">₹ ******</strong>
+          <button type="button" class="privacy-toggle" onclick="toggleVisibility()" aria-label="Show amounts">◉</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-grid">
+      <form id="tenantForm" class="panel" novalidate>
+        <h2 id="formTitle">Add Tenant</h2>
+        <label>
+          Name
+          <input type="text" id="name" name="name" placeholder="Enter tenant name">
+        </label>
+        <label>
+          Phone Number
+          <input type="tel" id="phone" name="phone" placeholder="Enter phone number">
+        </label>
+        <label>
+          Select Room
+          <select id="room" name="room">
+            <option value="">Select room</option>
+          </select>
+        </label>
+        <label>
+          Select Bed
+          <select id="tenantBed" name="bed">
+            <option value="">Select bed</option>
+          </select>
+        </label>
+        <label>
+          Room Type
+          <select id="roomType" name="roomType">
+            <option value="Single Sharing">Single Sharing</option>
+            <option value="Double Sharing">Double Sharing</option>
+            <option value="Triple Sharing">Triple Sharing</option>
+            <option value="Four Sharing">Four Sharing</option>
+            <option value="Custom">Custom</option>
+          </select>
+        </label>
+        <label>
+          Bed Capacity
+          <input type="number" id="bedCapacity" name="bedCapacity" placeholder="Enter bed capacity" min="1">
+        </label>
+        <label>
+          Monthly Rent
+          <input type="number" id="monthlyRent" name="monthlyRent" placeholder="Enter monthly rent" min="1">
+        </label>
+        <label>
+          Due Date
+          <input type="date" id="dueDate" name="dueDate">
+        </label>
+        <label>
+          Billing Cycle Date
+          <input type="number" id="billingCycleDate" name="billingCycleDate" placeholder="1 to 31" min="1" max="31" value="1">
+        </label>
+        <button type="submit" id="submitButton">Add Tenant</button>
+        <button type="button" id="cancelEditButton" class="secondary-button hidden">Cancel Edit</button>
+        <p id="message" class="message" role="status"></p>
+      </form>
+
+      <section class="panel tenant-panel">
+        <div class="section-heading">
+          <h2>Tenant List</h2>
+          <div class="tenant-filter-row">
+            <label class="search-label">
+              Search Tenants
+              <input type="search" id="tenantSearch" placeholder="Search by name, room, bed, or phone">
+            </label>
+            <label class="search-label room-filter-label">
+              Filter Room
+              <select id="roomFilter">
+                <option value="">All Rooms</option>
+              </select>
+            </label>
+            <label class="search-label room-filter-label">
+              Tenant Type
+              <select id="tenantLifecycleFilter">
+                <option value="active">Active</option>
+                <option value="vacated">Vacated</option>
+                <option value="all">All</option>
+              </select>
+            </label>
+            <label class="search-label room-filter-label">
+              Status
+              <select id="tenantStatusFilter">
+                <option value="">All</option>
+                <option value="Paid">Paid</option>
+                <option value="Partial">Partial</option>
+                <option value="Unpaid">Unpaid</option>
+                <option value="Overdue">Overdue</option>
+              </select>
+            </label>
+            <button type="button" id="resetTenantFilters" class="small-button secondary-action">Reset Filters</button>
+          </div>
+        </div>
+        <div class="table-container tenant-table-container">
+          <table class="tenant-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Room</th>
+                <th>Rent</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tenantTableBody">
+              <tr>
+                <td colspan="5" class="empty">No tenants added yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="tenantMobileCards" class="tenant-mobile-cards" aria-live="polite"></div>
+        <section class="invoice-toolbar" aria-label="Invoice actions">
+          <div class="invoice-toolbar-actions">
+            <button type="button" id="generateInvoicesButton" class="small-button">Generate Monthly Invoices</button>
+            <button type="button" id="sendPendingInvoicesButton" class="small-button whatsapp-button">Send All Pending Invoices</button>
+          </div>
+          <p id="invoiceMessage" class="message" role="status"></p>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <main id="roomsSection" class="container app-section">
+    <section class="content-grid">
+      <form id="roomForm" class="panel" novalidate>
+        <h2 id="roomFormTitle">Add Room</h2>
+        <label>
+          Room Number
+          <input type="text" id="roomNumber" placeholder="Enter room number">
+        </label>
+        <label>
+          Room Type
+          <select id="managedRoomType">
+            <option value="Single Sharing">Single Sharing</option>
+            <option value="Double Sharing">Double Sharing</option>
+            <option value="Triple Sharing">Triple Sharing</option>
+            <option value="Four Sharing">Four Sharing</option>
+            <option value="Custom">Custom</option>
+          </select>
+        </label>
+        <label>
+          Total Bed Capacity
+          <input type="number" id="totalBedCapacity" min="1" placeholder="Enter bed capacity">
+        </label>
+        <label>
+          Monthly Rent
+          <input type="number" id="roomMonthlyRent" min="0" placeholder="Enter monthly rent">
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="roomElectricityLinked" checked>
+          <span>Electricity Linked</span>
+        </label>
+        <button type="submit" id="roomSubmitButton">Add Room</button>
+        <button type="button" id="cancelRoomEditButton" class="secondary-button hidden">Cancel Edit</button>
+        <p id="roomMessage" class="message" role="status"></p>
+      </form>
+
+      <section class="panel">
+        <div class="section-heading">
+          <h2>Room Management</h2>
+          <div class="tenant-filter-row">
+            <label class="search-label room-search-label">
+              Search Room
+              <input type="search" id="roomSearch" placeholder="Search by room number...">
+            </label>
+            <label class="search-label room-filter-label">
+              Room Status
+              <select id="roomStatusFilter">
+                <option value="">All Rooms</option>
+                <option value="Fully Occupied">Fully Occupied</option>
+                <option value="Partially Occupied">Partially Occupied</option>
+                <option value="Vacant">Vacant Rooms</option>
+              </select>
+            </label>
+            <button type="button" id="resetRoomFilters" class="small-button secondary-action">Reset Filters</button>
+          </div>
+        </div>
+        <div class="table-container room-table-container desktop-room-table">
+          <table class="room-table">
+            <thead>
+              <tr>
+                <th>Room Info</th>
+                <th>Occupancy</th>
+                <th>Rent</th>
+                <th>Electricity</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="roomsTableBody">
+              <tr>
+                <td colspan="6" class="empty">No rooms added yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="roomMobileCards" class="room-mobile-cards mobile-room-cards" aria-live="polite"></div>
+      </section>
+    </section>
+  </main>
+
+  <main id="expensesSection" class="container app-section">
+    <section class="dashboard expense-summary" aria-label="Expense summary">
+      <div class="stat-card">
+        <span>Total Expense Amount</span>
+        <strong id="expenseTotalExpenses">Rs. 0</strong>
+      </div>
+      <div class="stat-card">
+        <span>Total Expense Records</span>
+        <strong id="expenseCount">0</strong>
+      </div>
+      <div class="stat-card">
+        <span>Active Filter</span>
+        <strong id="expenseSummaryActiveFilter">All Time</strong>
+      </div>
+      <div class="stat-card">
+        <span>This Month</span>
+        <strong id="expenseThisMonthExpenses">Rs. 0</strong>
+      </div>
+    </section>
+
+    <section class="panel expense-management-panel">
+      <div class="section-heading expense-page-heading">
+        <div>
+          <h2>Expense Management</h2>
+          <p class="muted-copy">Track operational expenses by date, category, and payment mode.</p>
+        </div>
+        <button type="button" id="openExpenseModalButton" class="expense-add-button">+ Add Expense</button>
+      </div>
+      <div class="expense-filter-toolbar">
+        <label class="search-label expense-search-control">
+          Search
+          <input type="search" id="expenseSearch" placeholder="Search title, category, notes">
+        </label>
+        <label class="search-label">
+          Category
+          <select id="expenseCategoryFilter">
+            <option value="">All Categories</option>
+            <option value="Maintenance">Maintenance</option>
+            <option value="Electricity">Electricity</option>
+            <option value="Staff Salary">Staff Salary</option>
+            <option value="Wifi">Wifi</option>
+            <option value="Gas">Gas</option>
+            <option value="Groceries">Groceries</option>
+            <option value="Repairs">Repairs</option>
+            <option value="Cleaning">Cleaning</option>
+            <option value="Miscellaneous">Miscellaneous</option>
+          </select>
+        </label>
+        <label class="search-label">
+          Date Range
+          <select id="expenseFilter">
+            <option value="all-time">All Time</option>
+            <option value="today">Today</option>
+            <option value="this-week">This Week</option>
+            <option value="this-month">This Month</option>
+            <option value="this-year">This Year</option>
+            <option value="custom">Custom Date Range</option>
+          </select>
+        </label>
+        <label class="search-label">
+          Payment Mode
+          <select id="expensePaymentModeFilter">
+            <option value="">All Modes</option>
+            <option value="Cash">Cash</option>
+            <option value="UPI">UPI</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+            <option value="Card">Card</option>
+            <option value="Cheque">Cheque</option>
+            <option value="Other">Other</option>
+          </select>
+        </label>
+        <button type="button" id="resetExpenseFilters" class="small-button secondary-action">Reset</button>
+      </div>
+      <div class="expense-custom-range">
+        <label class="search-label expense-custom-filter">
+          Start Date
+          <input type="date" id="expenseStartDate">
+        </label>
+        <label class="search-label expense-custom-filter">
+          End Date
+          <input type="date" id="expenseEndDate">
+        </label>
+      </div>
+      <div class="expense-results-summary" aria-live="polite">
+        <strong id="expenseVisibleCount">Showing 0 expenses</strong>
+        <span id="expenseVisibleAmount">Rs. 0</span>
+        <span id="expenseActiveFilter">All Time</span>
+        <p id="expenseHiddenNotice" class="expense-hidden-notice">No expense records are hidden by filters.</p>
+      </div>
+      <div class="table-container expense-table-container">
+        <table class="expense-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Expense Title</th>
+              <th>Category</th>
+              <th>Amount</th>
+              <th>Payment Mode</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="expenseTableBody">
+            <tr><td colspan="6" class="empty">No expenses added yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="expenseModal" class="modal-backdrop expense-backdrop" aria-hidden="true">
+    <div class="modal expense-modal" role="dialog" aria-modal="true" aria-labelledby="expenseFormTitle">
+      <div class="modal-header">
+        <div>
+          <p class="modal-kicker">Expense Entry</p>
+          <h2 id="expenseFormTitle">Add Expense</h2>
+        </div>
+        <button type="button" id="closeExpenseModal" class="close-button" aria-label="Close expense form">&times;</button>
+      </div>
+      <form id="expenseForm" class="modal-body expense-form-modal" novalidate>
+        <div class="expense-form-grid">
+          <label>
+            Expense Title
+            <input type="text" id="expenseTitle" placeholder="Enter expense title">
+          </label>
+          <label>
+            Category
+            <select id="expenseCategory">
+              <option value="">Select category</option>
+              <option value="Maintenance">Maintenance</option>
+              <option value="Electricity">Electricity</option>
+              <option value="Staff Salary">Staff Salary</option>
+              <option value="Wifi">Wifi</option>
+              <option value="Gas">Gas</option>
+              <option value="Groceries">Groceries</option>
+              <option value="Repairs">Repairs</option>
+              <option value="Cleaning">Cleaning</option>
+              <option value="Miscellaneous">Miscellaneous</option>
+            </select>
+          </label>
+          <label>
+            Amount
+            <input type="text" id="expenseAmount" inputmode="decimal" autocomplete="off" placeholder="Enter amount">
+          </label>
+          <label>
+            Date
+            <input type="date" id="expenseDate">
+          </label>
+          <label>
+            Payment Mode
+            <select id="expensePaymentMode">
+              <option value="">Select payment mode</option>
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Card">Card</option>
+              <option value="Cheque">Cheque</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+          <label class="expense-notes-field">
+            Notes
+            <textarea id="expenseNotes" rows="3" placeholder="Optional notes"></textarea>
+          </label>
+        </div>
+        <p id="expenseMessage" class="message" role="status"></p>
+        <div class="modal-action-row expense-modal-actions">
+          <button type="button" id="cancelExpenseEditButton" class="secondary-button hidden">Cancel Edit</button>
+          <button type="submit" id="expenseSubmitButton">Add Expense</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <main id="staffSection" class="container app-section">
+    <section class="dashboard staff-summary" aria-label="Staff and ration summary">
+      <div class="stat-card">
+        <span>Total Staff</span>
+        <strong id="totalStaff">0</strong>
+      </div>
+      <div class="stat-card">
+        <span>Gross Monthly Salary Expense</span>
+        <strong id="totalSalaryExpense">Rs. 0</strong>
+        <small id="salaryCashSummary"></small>
+      </div>
+      <div class="stat-card">
+        <span>Confirmed Outstanding Salary</span>
+        <strong id="pendingSalaries">Rs. 0</strong>
+        <small id="salaryReviewSummary"></small>
+      </div>
+      <div class="stat-card">
+        <span>Total Inventory Items</span>
+        <strong id="totalInventoryItems">0</strong>
+      </div>
+      <div class="stat-card">
+        <span>Low Stock Items</span>
+        <strong id="lowStockItems">0</strong>
+      </div>
+      <div class="stat-card">
+        <span>Items To Purchase</span>
+        <strong id="itemsToPurchaseCount">0</strong>
+      </div>
+      <div class="stat-card wide-card">
+        <span>Monthly Operational Expense</span>
+        <strong id="monthlyOperationalExpense">Rs. 0</strong>
+      </div>
+    </section>
+
+    <div class="sub-tabs" aria-label="Staff sub sections">
+      <button type="button" id="salarySubTab" class="sub-tab active">Salary</button>
+      <button type="button" id="rationSubTab" class="sub-tab">Ration Management</button>
+    </div>
+
+    <section id="salarySection" class="staff-panel active-staff-panel">
+      <section class="content-grid">
+        <form id="staffForm" class="panel">
+          <h2 id="staffFormTitle">Add Staff</h2>
+          <label>
+            Staff Name
+            <input type="text" id="staffName" required>
+          </label>
+          <label>
+            Role/Position
+            <input type="text" id="staffRole" required>
+          </label>
+          <label>
+            Phone Number
+            <input type="tel" id="staffPhone" required>
+          </label>
+          <label>
+            Joining Date
+            <input type="date" id="joiningDate" required>
+          </label>
+          <label>
+            Monthly Salary
+            <input type="text" id="monthlySalary" inputmode="decimal" required>
+          </label>
+          <label>
+            Salary Advance Amount
+            <input type="text" id="advanceTaken" inputmode="decimal" required>
+          </label>
+          <details>
+            <summary>Confirm payroll payments</summary>
+            <label><input type="checkbox" id="confirmStaffPayroll"> Confirm amounts actually paid this month</label>
+            <label>Advance payment date <input type="date" id="staffAdvanceDate"></label>
+          </details>
+          <div class="electricity-preview">
+            <div>
+              <span>Final Payable Salary</span>
+              <strong id="finalSalaryPreview">Rs. 0</strong>
+            </div>
+          </div>
+          <label>
+            Payment Status
+            <select id="paymentStatus" required>
+              <option value="Paid">Paid</option>
+              <option value="Pending">Pending</option>
+            </select>
+          </label>
+          <label>
+            Payment Date
+            <input type="date" id="paymentDate">
+          </label>
+          <button type="submit" id="staffSubmitButton">Add Staff</button>
+          <button type="button" id="cancelStaffEditButton" class="secondary-button hidden">Cancel Edit</button>
+          <p id="staffMessage" class="message" role="status"></p>
+        </form>
+
+        <section class="panel">
+          <div class="section-heading">
+            <h2>Staff List</h2>
+            <label class="search-label">
+              Search Staff
+              <input type="search" id="staffSearch" placeholder="Search by name or role">
+            </label>
+          </div>
+          <div class="table-container staff-table-container">
+            <table class="staff-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Role</th>
+                  <th>Phone</th>
+                  <th>Joining</th>
+                  <th>Monthly</th>
+                  <th>Advance</th>
+                  <th>Final</th>
+                  <th>Status</th>
+                  <th>Payment Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="staffTableBody">
+                <tr><td colspan="10" class="empty">No staff added yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </section>
+
+    <section id="rationSection" class="staff-panel">
+      <section class="content-grid">
+        <form id="rationForm" class="panel">
+          <h2 id="rationFormTitle">Add Ration Item</h2>
+          <label>
+            Item Name
+            <input type="text" id="itemName" required>
+          </label>
+          <label>
+            Category
+            <input type="text" id="itemCategory" required>
+          </label>
+          <label>
+            Quantity
+            <input type="number" id="itemQuantity" min="0" required>
+          </label>
+        <label>
+          Unit
+          <input type="text" id="itemUnit" placeholder="kg, litre, packet" required>
+        </label>
+        <label>
+          Cost
+          <input type="number" id="itemCost" min="0" step="0.01" required>
+        </label>
+          <label>
+            Minimum Required Quantity
+            <input type="number" id="minimumRequiredQuantity" min="0" required>
+          </label>
+          <label>
+            Current Quantity
+            <input type="number" id="currentQuantity" min="0" required>
+          </label>
+          <label>
+            Purchase Status
+            <select id="purchaseStatus" required>
+              <option value="To Purchase">To Purchase</option>
+              <option value="Purchased">Purchased</option>
+              <option value="In Storage">In Storage</option>
+            </select>
+          </label>
+          <label>
+            Section
+            <select id="rationLocation" required>
+              <option value="purchase">Items To Purchase</option>
+              <option value="storage">Items In Storage</option>
+            </select>
+          </label>
+          <button type="submit" id="rationSubmitButton">Add Item</button>
+          <button type="button" id="cancelRationEditButton" class="secondary-button hidden">Cancel Edit</button>
+          <p id="rationMessage" class="message" role="status"></p>
+        </form>
+
+        <section class="panel">
+          <div class="section-heading">
+            <h2>Ration Inventory</h2>
+            <label class="search-label">
+              Search Items
+              <input type="search" id="rationSearch" placeholder="Search by item name">
+            </label>
+          </div>
+
+          <h3 class="table-title">Items To Purchase</h3>
+          <div class="table-container">
+            <table class="ration-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Category</th>
+                  <th>Quantity</th>
+                  <th>Cost</th>
+                  <th>Current</th>
+                  <th>Minimum</th>
+                  <th>Status</th>
+                  <th>Warning</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="purchaseTableBody">
+                <tr><td colspan="9" class="empty">No items to purchase.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="table-title">Items In Storage</h3>
+          <div class="table-container">
+            <table class="ration-table">
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Category</th>
+                  <th>Quantity</th>
+                  <th>Cost</th>
+                  <th>Current</th>
+                  <th>Minimum</th>
+                  <th>Status</th>
+                  <th>Warning</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="storageTableBody">
+                <tr><td colspan="9" class="empty">No items in storage.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <div id="tenantModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div>
+          <p class="modal-kicker">Tenant Profile</p>
+          <h2 id="modalTitle">Tenant Profile</h2>
+        </div>
+        <button type="button" id="closeModal" class="close-button" aria-label="Close tenant profile">&times;</button>
+      </div>
+      <div class="modal-tabs" role="tablist" aria-label="Tenant profile tabs">
+        <button type="button" id="personalTabButton" class="tab-button active">Personal Info</button>
+        <button type="button" id="rentTabButton" class="tab-button">Rent Details</button>
+        <button type="button" id="electricityTabButton" class="tab-button">Electricity</button>
+        <button type="button" id="documentsTabButton" class="tab-button">Documents & Verification</button>
+        <button type="button" id="notesTabButton" class="tab-button">Notes</button>
+      </div>
+      <div class="modal-body">
+      <div id="personalPanel" class="tab-panel active">
+        <div id="personalInfoGrid" class="modal-info-grid"></div>
+      </div>
+      <div id="rentPanel" class="tab-panel">
+        <div id="rentInfoGrid" class="modal-info-grid"></div>
+        <div class="modal-action-row">
+          <button type="button" id="modalUpdateRentButton" class="small-button secondary-action">Update Rent</button>
+        </div>
+        <div class="modal-card">
+          <h3>Invoice History</h3>
+          <div id="tenantInvoiceHistory" class="tenant-invoice-history"></div>
+        </div>
+      </div>
+      <div id="electricityPanel" class="tab-panel">
+        <div id="electricitySummaryGrid" class="modal-info-grid compact-grid"></div>
+        <div class="electricity-modal-header">
+          <h3>Monthly Bill History</h3>
+          <button type="button" id="toggleReadingForm" class="small-button">Add New Monthly Bill</button>
+        </div>
+        <form id="readingForm" class="reading-form hidden">
+          <label id="readingRoomLabel">
+            Room Number
+            <input type="text" id="readingRoom">
+          </label>
+          <label>
+            Month
+            <input type="month" id="readingMonth" required>
+          </label>
+          <label>
+            Previous Reading
+            <input type="text" id="readingPrevious" inputmode="decimal" required>
+          </label>
+          <label>
+            Current Reading
+            <input type="text" id="readingCurrent" inputmode="decimal" required>
+          </label>
+          <label>
+            Rate Per Unit
+            <input type="text" id="readingRate" inputmode="decimal" required>
+          </label>
+          <div class="electricity-preview">
+            <div>
+              <span>Units Used</span>
+              <strong id="readingUnitsPreview">0</strong>
+            </div>
+            <div>
+              <span>Total Bill</span>
+              <strong id="readingBillPreview">Rs. 0</strong>
+            </div>
+          </div>
+          <button type="submit">Save Reading</button>
+          <p id="readingMessage" class="message" role="status"></p>
+        </form>
+        <div id="sharedMeterSection" class="shared-meter-section">
+          <div class="electricity-modal-header">
+            <h3>Shared Meter Groups</h3>
+            <button type="button" id="toggleSharedMeterForm" class="small-button secondary-action">Create Shared Meter Group</button>
+          </div>
+          <form id="sharedMeterForm" class="reading-form hidden">
+            <label>
+              Group Name
+              <input type="text" id="sharedGroupName" placeholder="Example: Floor 1 Meter">
+            </label>
+            <label>
+              Meter Number
+              <input type="text" id="sharedMeterNumber" placeholder="Meter number">
+            </label>
+            <label>
+              Linked Rooms
+              <select id="sharedLinkedRooms" multiple></select>
+            </label>
+            <label>
+              Month
+              <input type="month" id="sharedMeterMonth">
+            </label>
+            <label>
+              Previous Reading
+              <input type="text" id="sharedPreviousReading" inputmode="decimal">
+            </label>
+            <label>
+              Current Reading
+              <input type="text" id="sharedCurrentReading" inputmode="decimal">
+            </label>
+            <label>
+              Rate Per Unit
+              <input type="text" id="sharedRatePerUnit" inputmode="decimal">
+            </label>
+            <label>
+              Split Type
+              <select id="sharedSplitType">
+                <option value="equal-room">Equal Room Split</option>
+              </select>
+            </label>
+            <div class="electricity-preview">
+              <div>
+                <span>Units Used</span>
+                <strong id="sharedUnitsPreview">0</strong>
+              </div>
+              <div>
+                <span>Total Bill</span>
+                <strong id="sharedBillPreview">Rs. 0</strong>
+              </div>
+            </div>
+            <button type="submit">Save Shared Meter Group</button>
+            <p id="sharedMeterMessage" class="message" role="status"></p>
+          </form>
+          <div id="sharedMeterGroupsList" class="electricity-history"></div>
+        </div>
+        <div id="commonMeterSection" class="shared-meter-section">
+          <div class="electricity-modal-header">
+            <h3>Common Meter Billing</h3>
+            <button type="button" id="toggleCommonMeterForm" class="small-button secondary-action">Add Common Meter Entry</button>
+          </div>
+          <form id="commonMeterForm" class="reading-form hidden">
+            <label>
+              Meter Name
+              <input type="text" id="commonMeterName" placeholder="Example: Main Common Meter">
+            </label>
+            <label>
+              Month
+              <input type="month" id="commonMeterMonth">
+            </label>
+            <label>
+              Previous Reading
+              <input type="text" id="commonPreviousReading" inputmode="decimal">
+            </label>
+            <label>
+              Current Reading
+              <input type="text" id="commonCurrentReading" inputmode="decimal">
+            </label>
+            <label>
+              Rate Per Unit
+              <input type="text" id="commonRatePerUnit" inputmode="decimal">
+            </label>
+            <div class="electricity-preview">
+              <div>
+                <span>Units Used</span>
+                <strong id="commonUnitsPreview">0</strong>
+              </div>
+              <div>
+                <span>Total Common Bill</span>
+                <strong id="commonBillPreview">Rs. 0</strong>
+              </div>
+            </div>
+            <button type="submit">Save Common Meter</button>
+            <p id="commonMeterMessage" class="message" role="status"></p>
+          </form>
+          <div id="commonMeterHistory" class="electricity-history"></div>
+        </div>
+        <div id="roomElectricityOverview" class="room-electricity-overview"></div>
+        <div id="electricityHistory" class="electricity-history"></div>
+      </div>
+      <div id="documentsPanel" class="tab-panel">
+        <div id="documentsInfoGrid" class="modal-info-grid"></div>
+        <div class="upload-placeholder-grid">
+          <button type="button" class="upload-placeholder">Upload ID proof</button>
+          <button type="button" class="upload-placeholder">Upload agreement</button>
+        </div>
+      </div>
+      <div id="notesPanel" class="tab-panel">
+        <form id="tenantNotesForm" class="notes-form">
+          <label>
+            Notes
+            <textarea id="tenantNotes" rows="7" placeholder="Add notes about this tenant"></textarea>
+          </label>
+          <button type="submit" class="small-button">Save Notes</button>
+          <p id="tenantNotesMessage" class="message" role="status"></p>
+        </form>
+      </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="roomReadingModal" class="modal-backdrop room-reading-backdrop" aria-hidden="true">
+    <div class="room-reading-modal" role="dialog" aria-modal="true" aria-labelledby="roomReadingTitle">
+      <div class="modal-header">
+        <div>
+          <p class="modal-kicker">Room Electricity</p>
+          <h2 id="roomReadingTitle">Room Reading</h2>
+        </div>
+        <button type="button" id="closeRoomReadingModal" class="close-button" aria-label="Close room reading">&times;</button>
+      </div>
+      <div class="room-reading-body">
+        <form id="roomReadingForm" class="reading-form">
+          <div class="room-reading-grid">
+            <label>
+              Previous Reading
+              <input type="text" id="roomReadingPrevious" inputmode="decimal" readonly>
+            </label>
+            <label>
+              Current Reading
+              <input type="text" id="roomReadingCurrent" inputmode="decimal">
+            </label>
+            <label>
+              Rate Per Unit
+              <input type="text" id="roomReadingRate" inputmode="decimal">
+            </label>
+          </div>
+          <details id="roomMeterReplacement">
+            <summary>Meter replacement</summary>
+            <label><input type="checkbox" id="roomMeterReplaced"> Record a meter replacement</label>
+            <label>Old meter closing <input id="roomOldMeterClosing" inputmode="decimal"></label>
+            <label>New meter opening <input id="roomNewMeterOpening" inputmode="decimal"></label>
+            <label>Reason <input id="roomMeterReplacementReason" maxlength="500"></label>
+          </details>
+          <div class="room-participants-section">
+            <div class="room-reading-section-title">Participating Tenants</div>
+            <label>Participant Count <input type="number" id="roomReadingParticipantCount" min="1"></label>
+            <div id="roomReadingParticipants" class="room-participants-list"></div>
+            <label><input type="checkbox" id="roomReadingRosterConfirmed"> I reviewed participation for this billing month</label>
+          </div>
+          <div class="electricity-preview">
+            <div>
+              <span>Units Used</span>
+              <strong id="roomReadingUnits">0</strong>
+            </div>
+            <div>
+              <span>Total Bill</span>
+              <strong id="roomReadingBill">Rs. 0</strong>
+            </div>
+          </div>
+          <div class="room-reading-actions">
+            <button type="submit" class="small-button">Save Reading</button>
+            <button type="button" id="cancelRoomReading" class="small-button secondary-action">Cancel</button>
+          </div>
+          <p id="roomReadingMessage" class="message" role="status"></p>
+        </form>
+        <div class="room-reading-history-section">
+          <div class="room-reading-section-title">Reading History</div>
+          <div id="roomReadingHistory" class="electricity-history"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="notesModal" class="modal-backdrop notes-backdrop" aria-hidden="true">
+    <div class="notes-modal" role="dialog" aria-modal="true" aria-labelledby="notesModalTitle">
+      <div class="modal-header">
+        <div>
+          <p class="modal-kicker">Notes</p>
+          <h2 id="notesModalTitle">Notes</h2>
+        </div>
+        <button type="button" id="closeNotesModal" class="close-button" aria-label="Close notes">&times;</button>
+      </div>
+      <div class="notes-modal-body">
+        <div id="notesHistory" class="notes-history"></div>
+        <form id="notesHistoryForm" class="notes-history-form">
+          <label>
+            Add Note
+            <textarea id="newHistoryNote" rows="4" placeholder="Write a note"></textarea>
+          </label>
+          <button type="submit" class="small-button">Add Note</button>
+          <p id="notesHistoryMessage" class="message" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="invoiceModal" class="modal-backdrop invoice-backdrop" aria-hidden="true">
+    <div class="invoice-modal" role="dialog" aria-modal="true" aria-labelledby="invoiceModalTitle">
+      <div class="modal-header">
+        <div>
+          <p class="modal-kicker">Tenant Invoices</p>
+          <h2 id="invoiceModalTitle">Invoices</h2>
+        </div>
+        <button type="button" id="closeInvoiceModal" class="close-button" aria-label="Close invoices">&times;</button>
+      </div>
+      <div class="invoice-modal-body">
+        <div class="invoice-filter-row">
+          <label class="search-label">
+            Invoice Status
+            <select id="invoiceStatusFilter">
+              <option value="">All Invoices</option>
+              <option value="Paid">Paid</option>
+              <option value="Partial">Partial</option>
+              <option value="Unpaid">Pending</option>
+            </select>
+          </label>
+          <label class="search-label">
+            Month
+            <select id="invoiceMonthFilter">
+              <option value="">All Months</option>
+              <option value="current">Current Month</option>
+            </select>
+          </label>
+          <button type="button" id="resetInvoiceFilters" class="small-button secondary-action">Reset Filters</button>
+        </div>
+        <div class="invoice-modal-tabs" role="tablist" aria-label="Invoice tabs">
+          <button type="button" id="currentInvoiceTabButton" class="invoice-tab-button active">Current Invoice</button>
+          <button type="button" id="invoiceHistoryTabButton" class="invoice-tab-button">Invoice History</button>
+        </div>
+        <div id="currentInvoicePanel" class="invoice-tab-panel active">
+          <div id="currentInvoiceContent" aria-live="polite"></div>
+        </div>
+        <div id="invoiceHistoryPanel" class="invoice-tab-panel">
+          <div id="tenantInvoiceModalList" class="invoice-history-list" aria-live="polite"></div>
+        </div>
+        <p id="tenantInvoiceModalMessage" class="message" role="status"></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="paymentSettlementModal" class="modal-backdrop payment-settlement-backdrop" aria-hidden="true">
+    <div class="invoice-modal payment-settlement-modal" role="dialog" aria-modal="true" aria-labelledby="paymentSettlementTitle">
+      <div class="modal-header">
+        <div>
+          <p class="modal-kicker">Payment</p>
+          <h2 id="paymentSettlementTitle">Payment Settlement</h2>
+        </div>
+        <button type="button" id="closePaymentSettlementModal" class="close-button" aria-label="Close payment settlement">&times;</button>
+      </div>
+      <form id="paymentSettlementForm" class="payment-settlement-form">
+        <section class="settlement-section">
+          <h3>Invoice Summary</h3>
+          <div id="paymentSettlementSummary" class="invoice-payment-summary"></div>
+        </section>
+        <section class="settlement-section">
+          <fieldset class="settlement-options">
+            <legend>Payment Option</legend>
+            <label><input type="radio" name="settlementType" value="full" checked> Full Payment</label>
+            <label><input type="radio" name="settlementType" value="electricity"> Electricity Only</label>
+            <label><input type="radio" name="settlementType" value="rent"> Rent Only</label>
+            <label><input type="radio" name="settlementType" value="partial"> Partial Payment</label>
+            <label><input type="radio" name="settlementType" value="custom"> Custom Adjustment</label>
+          </fieldset>
+        </section>
+        <section class="settlement-section settlement-input-section">
+          <label id="settlementAmountGroup">
+            Amount Paid
+            <input type="text" id="settlementAmount" inputmode="decimal" autocomplete="off">
+          </label>
+          <label id="settlementAdjustmentGroup">
+            Adjustment Amount
+            <input type="text" id="settlementAdjustment" inputmode="decimal" autocomplete="off" placeholder="Use negative for discount">
+          </label>
+          <label>Payment Mode <input type="text" id="settlementPaymentMode" maxlength="80"></label>
+          <label id="settlementNotesGroup">
+            Notes
+            <textarea id="settlementNotes" rows="3" placeholder="Discounts, maintenance charges, advance adjustments"></textarea>
+          </label>
+        </section>
+        <section class="settlement-section">
+          <div class="modal-action-row">
+            <button type="submit" class="small-button">Save Payment</button>
+            <button type="button" id="cancelPaymentSettlement" class="secondary-button">Cancel</button>
+          </div>
+          <p id="settlementMessage" class="message" role="status"></p>
+        </section>
+      </form>
+    </div>
+  </div>
+
+  <div id="vacateTenantModal" class="modal-backdrop vacate-backdrop" aria-hidden="true">
+    <div class="invoice-modal vacate-modal" role="dialog" aria-modal="true" aria-labelledby="vacateTenantTitle">
+      <div class="modal-header">
+        <div>
+          <p class="modal-kicker">Tenant Exit</p>
+          <h2 id="vacateTenantTitle">Vacate Tenant</h2>
+        </div>
+        <button type="button" id="closeVacateTenantModal" class="close-button" aria-label="Close vacate tenant modal">&times;</button>
+      </div>
+      <form id="vacateTenantForm" class="vacate-form">
+        <div id="vacateTenantInfo" class="modal-info-grid compact-grid"></div>
+        <label>
+          Vacate Date
+          <input type="date" id="vacateDate">
+        </label>
+        <label>
+          Reason for Leaving
+          <select id="vacateReason">
+            <option value="">Select reason</option>
+            <option value="Course Completed">Course Completed</option>
+            <option value="Job Transfer">Job Transfer</option>
+            <option value="Shifted to Another PG">Shifted to Another PG</option>
+            <option value="Family Reason">Family Reason</option>
+            <option value="Personal Reason">Personal Reason</option>
+            <option value="Financial Reason">Financial Reason</option>
+            <option value="Dissatisfied">Dissatisfied</option>
+            <option value="Other">Other</option>
+          </select>
+        </label>
+        <label>
+          Exit Remarks
+          <textarea id="vacateExitRemarks" rows="3" placeholder="Optional remarks about the tenant exit"></textarea>
+        </label>
+        <div class="settlement-box">
+          <div class="settlement-row"><span>Open Invoice Dues</span><strong id="vacatePendingRent">Rs. 0</strong></div>
+          <label>
+            Other Charges
+            <input type="number" id="vacateOtherCharges" min="0" step="0.01" value="0">
+          </label>
+          <div class="settlement-row total"><span>Total Dues at Checkout</span><strong id="vacateFinalSettlement">Rs. 0</strong></div>
+        </div>
+        <label>
+          Final Exit Note
+          <textarea id="vacateFinalExitNote" rows="3" placeholder="Example: Excellent tenant, returned keys, room left clean"></textarea>
+        </label>
+        <div class="modal-action-row">
+          <button type="submit" class="small-button delete-button">Confirm Vacate</button>
+          <button type="button" id="cancelVacateTenant" class="small-button secondary-action">Cancel</button>
+        </div>
+        <p id="vacateTenantMessage" class="message" role="status"></p>
+      </form>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal-backdrop settings-backdrop" aria-hidden="true">
+    <div class="settings-modal settings-modal-modern" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+      <div class="modal-header">
+        <div>
+          <p class="modal-kicker">Settings</p>
+          <h2 id="settingsModalTitle">Dashboard Settings</h2>
+        </div>
+        <button type="button" id="closeSettingsModal" class="close-button" aria-label="Close settings">&times;</button>
+      </div>
+      <form id="settingsForm" class="settings-form">
+        <fieldset class="settings-card">
+          <div class="settings-card-header">
+            <legend>Dashboard Scope</legend>
+            <p>Choose whether summary numbers focus on one property or your complete portfolio.</p>
+          </div>
+          <div class="settings-segmented-control">
+            <label class="radio-row segmented-option">
+              <input type="radio" name="dashboardScope" value="current" id="dashboardScopeCurrent">
+              <span>Current Building</span>
+            </label>
+            <label class="radio-row segmented-option">
+              <input type="radio" name="dashboardScope" value="all" id="dashboardScopeAll">
+              <span>All Buildings</span>
+            </label>
+          </div>
+        </fieldset>
+        <fieldset class="settings-card">
+          <div class="settings-card-header">
+            <legend>Invoice Reminder Settings</legend>
+            <p>Set scalable WhatsApp reminder rules without rendering every tenant.</p>
+          </div>
+          <label class="switch-row settings-primary-toggle">
+            <input type="checkbox" id="invoiceReminderGlobal">
+            <span class="toggle-switch" aria-hidden="true"></span>
+            <span>WhatsApp Reminders ON/OFF</span>
+          </label>
+          <div class="reminder-rule-grid">
+            <label class="settings-field">
+              <span>Reminder Audience</span>
+              <select id="reminderAudience">
+                <option value="all">All Tenants</option>
+                <option value="pending">Only Pending Tenants</option>
+                <option value="partial">Only Partial Payments</option>
+                <option value="custom">Custom Selection</option>
+              </select>
+            </label>
+            <label class="settings-field">
+              <span>Reminder Timing</span>
+              <select id="reminderTiming">
+                <option value="before-due">3 days before due date</option>
+                <option value="on-due-date">On due date</option>
+                <option value="overdue">3 days overdue</option>
+                <option value="weekly">Weekly reminder</option>
+              </select>
+            </label>
+          </div>
+        </fieldset>
+        <fieldset class="settings-card">
+          <div class="settings-card-header">
+            <legend>Electricity Settings</legend>
+            <p>Decide whether electricity is included and how readings are tracked.</p>
+          </div>
+          <label class="switch-row settings-primary-toggle">
+            <input type="checkbox" id="electricityBillingEnabled">
+            <span class="toggle-switch" aria-hidden="true"></span>
+            <span>Enable Electricity Billing</span>
+          </label>
+          <div class="settings-nested-options">
+            <label class="switch-row settings-primary-toggle compact-toggle">
+              <input type="checkbox" id="commonMeterBillingEnabled">
+              <span class="toggle-switch" aria-hidden="true"></span>
+              <span>Enable Common Meter Billing</span>
+            </label>
+            <label class="settings-field">
+              Common Meter Distribution Method
+              <select id="commonMeterDistributionMethod">
+                <option value="occupied-tenants">Divide Among Occupied Tenants</option>
+                <option value="occupied-rooms">Divide Among Occupied Rooms</option>
+              </select>
+            </label>
+            <button type="button" id="manageCommonMeterExclusions" class="small-button secondary-action">Manage Common Meter Exclusions</button>
+            <div id="commonMeterExclusionsPanel" class="excluded-tenants-panel hidden">
+              <div class="excluded-tenants-header">
+                <div>
+                  <p class="settings-option-title">Common Meter Exclusions</p>
+                  <span>Excluded rooms and tenants will not receive common meter electricity share.</span>
+                </div>
+              </div>
+              <div class="settings-exclusion-grid">
+                <div class="exclusion-selector-block">
+                  <p class="settings-option-title">Exclude Rooms</p>
+                  <label class="settings-field">
+                    Search Room
+                    <input type="search" id="commonRoomExclusionSearch" placeholder="Search by room number...">
+                  </label>
+                  <div class="excluded-tenant-picker compact-picker">
+                    <select id="commonRoomExclusionSelect"></select>
+                    <button type="button" id="addCommonRoomExclusion" class="small-button secondary-action">Add Room</button>
+                  </div>
+                  <div id="commonExcludedRoomsList" class="excluded-tenants-list"></div>
+                </div>
+                <div class="exclusion-selector-block">
+                  <p class="settings-option-title">Exclude Tenants</p>
+                  <label class="settings-field">
+                    Search Tenant
+                    <input type="search" id="commonTenantExclusionSearch" placeholder="Search by name, room, or phone...">
+                  </label>
+                  <div class="excluded-tenant-picker compact-picker">
+                    <select id="commonTenantExclusionSelect"></select>
+                    <button type="button" id="addCommonTenantExclusion" class="small-button secondary-action">Add Tenant</button>
+                  </div>
+                  <div id="commonExcludedTenantsList" class="excluded-tenants-list"></div>
+                </div>
+              </div>
+            </div>
+            <p class="settings-option-title">Electricity Billing Type</p>
+            <div class="settings-segmented-control">
+              <label class="radio-row segmented-option">
+                <input type="radio" name="electricityBillingType" value="individual-room" id="electricityBillingTypeRoom">
+                <span>Individual Room Meter</span>
+              </label>
+              <label class="radio-row segmented-option">
+                <input type="radio" name="electricityBillingType" value="shared-meter-groups" id="electricityBillingTypeShared">
+                <span>Shared Meter Groups</span>
+              </label>
+            </div>
+            <p class="settings-option-title">Electricity Tracking Mode</p>
+            <div class="settings-segmented-control">
+              <label class="radio-row segmented-option">
+                <input type="radio" name="electricityTrackingMode" value="room" id="electricityModeRoom">
+                <span>Room Wise</span>
+              </label>
+              <label class="radio-row segmented-option">
+                <input type="radio" name="electricityTrackingMode" value="tenant" id="electricityModeTenant">
+                <span>Tenant Wise</span>
+              </label>
+            </div>
+          </div>
+        </fieldset>
+        <fieldset class="settings-card">
+          <div class="settings-card-header">
+            <legend>Appearance</legend>
+            <p>Change colors and accents without changing the dashboard layout.</p>
+          </div>
+          <div class="appearance-settings-grid">
+            <label class="settings-field">
+              <span>Theme</span>
+              <select id="appearanceTheme">
+                <option value="classic-white">Classic White</option>
+                <option value="dark-mode">Dark Mode</option>
+                <option value="royal-blue">Royal Blue</option>
+                <option value="emerald-green">Emerald Green</option>
+                <option value="minimal-gray">Minimal Gray</option>
+                <option value="sunset-orange">Sunset Orange</option>
+              </select>
+            </label>
+            <label class="settings-field accent-picker-field">
+              <span>Accent Color</span>
+              <input type="color" id="appearanceAccentColor" value="#2563eb">
+            </label>
+          </div>
+          <div class="appearance-preview" aria-hidden="true">
+            <span class="appearance-preview-card"></span>
+            <span class="appearance-preview-button">Button</span>
+            <span class="appearance-preview-badge">Badge</span>
+          </div>
+        </fieldset>
+        <fieldset class="settings-card">
+          <div class="settings-card-header">
+            <legend>Building Settings</legend>
+            <p>Show or hide building edit controls in the main dashboard header.</p>
+          </div>
+          <label class="switch-row">
+            <input type="checkbox" id="showBuildingEditOption" checked>
+            <span class="toggle-switch" aria-hidden="true"></span>
+            <span>Show Building Edit Option</span>
+          </label>
+        </fieldset>
+        <fieldset class="settings-card">
+          <div class="settings-card-header">
+            <legend>Visibility Controls</legend>
+            <p>Pick which financial and occupancy cards appear on the dashboard.</p>
+          </div>
+          <div id="dashboardVisibilitySettings" class="visibility-settings-grid">
+            <label class="switch-row">
+              <input type="checkbox" data-visibility-key="totalTenants" checked>
+              <span class="toggle-switch" aria-hidden="true"></span>
+              <span>Show Total Tenants</span>
+            </label>
+            <label class="switch-row">
+              <input type="checkbox" data-visibility-key="occupiedRooms" checked>
+              <span class="toggle-switch" aria-hidden="true"></span>
+              <span>Show Occupied Rooms</span>
+            </label>
+            <label class="switch-row">
+              <input type="checkbox" data-visibility-key="pendingRent" checked>
+              <span class="toggle-switch" aria-hidden="true"></span>
+              <span>Show Pending Rent</span>
+            </label>
+            <label class="switch-row">
+              <input type="checkbox" data-visibility-key="rentCollection" checked>
+              <span class="toggle-switch" aria-hidden="true"></span>
+              <span>Show Rent Collection</span>
+            </label>
+            <label class="switch-row">
+              <input type="checkbox" data-visibility-key="estimatedProfit" checked>
+              <span class="toggle-switch" aria-hidden="true"></span>
+              <span>Show Estimated Profit</span>
+            </label>
+            <label class="switch-row">
+              <input type="checkbox" data-visibility-key="totalExpenses" checked>
+              <span class="toggle-switch" aria-hidden="true"></span>
+              <span>Show Total Expenses</span>
+            </label>
+          </div>
+        </fieldset>
+        <div class="settings-footer">
+          <p id="settingsMessage" class="message" role="status"></p>
+          <button type="submit" class="small-button">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="reportsModal" class="modal-backdrop reports-backdrop" aria-hidden="true">
+    <div class="settings-modal reports-modal" role="dialog" aria-modal="true" aria-labelledby="reportsModalTitle">
+      <div class="modal-header">
+        <div>
+          <p class="modal-kicker">Reports</p>
+          <h2 id="reportsModalTitle">Export Reports</h2>
+        </div>
+        <button type="button" id="closeReportsModal" class="close-button" aria-label="Close reports">&times;</button>
+      </div>
+      <div class="reports-form">
+        <label>
+          Report Type
+          <select id="reportType">
+            <option value="rent">Monthly Rent Collection Report</option>
+            <option value="expense">Expense Report</option>
+            <option value="occupancy">Occupancy Report</option>
+            <option value="ledger">Tenant Ledger Report</option>
+          </select>
+        </label>
+        <label id="reportTenantGroup">
+          Tenant
+          <select id="reportTenantSelect"></select>
+        </label>
+        <p class="report-hint">Reports use the currently selected building and active filters.</p>
+        <div class="modal-action-row">
+          <button type="button" id="exportReportPdf" class="small-button">Export PDF</button>
+          <button type="button" id="printReport" class="small-button secondary-action">Print</button>
+        </div>
+        <p id="reportsMessage" class="message" role="status"></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="buildingModal" class="modal-backdrop building-backdrop" aria-hidden="true">
+    <div class="settings-modal building-modal" role="dialog" aria-modal="true" aria-labelledby="buildingModalTitle">
+      <div class="modal-header">
+        <div>
+          <p class="modal-kicker">Building</p>
+          <h2 id="buildingModalTitle">Edit Building</h2>
+        </div>
+        <button type="button" id="closeBuildingModal" class="close-button" aria-label="Close building editor">&times;</button>
+      </div>
+      <form id="buildingForm" class="reports-form">
+        <label>
+          Building Name
+          <input type="text" id="buildingNameInput" placeholder="Enter building name">
+        </label>
+        <label>
+          Address
+          <textarea id="buildingAddressInput" rows="2" placeholder="Optional address"></textarea>
+        </label>
+        <label>
+          Manager Name
+          <input type="text" id="buildingManagerInput" placeholder="Optional manager name">
+        </label>
+        <label>
+          Contact Number
+          <input type="tel" id="buildingContactInput" placeholder="Optional contact number">
+        </label>
+        <label>
+          Notes
+          <textarea id="buildingNotesInput" rows="3" placeholder="Optional notes"></textarea>
+        </label>
+        <div class="modal-action-row">
+          <button type="submit" class="small-button">Save Building</button>
+          <button type="button" id="deleteBuildingButton" class="small-button delete-button">Delete Building</button>
+        </div>
+        <p id="buildingModalMessage" class="message" role="status"></p>
+      </form>
+    </div>
+  </div>
+
+  <div id="visualAnalyticsModal" class="modal-backdrop analytics-backdrop" aria-hidden="true">
+    <div class="visual-analytics-modal" role="dialog" aria-modal="true" aria-labelledby="visualAnalyticsTitle">
+      <div class="modal-header">
+        <div>
+          <p class="modal-kicker">Analytics</p>
+          <h2 id="visualAnalyticsTitle">Visual Analytics Dashboard</h2>
+        </div>
+        <button type="button" id="closeAnalyticsModal" class="close-button" aria-label="Close analytics">&times;</button>
+      </div>
+      <div class="visual-analytics-body">
+        <section class="analytics-hero-grid">
+          <article class="visual-card premium-chart-card occupancy-donut-card">
+            <div class="visual-section-header">
+              <div>
+                <h3>Occupancy</h3>
+                <p id="analyticsScopeLabel" class="muted-copy">Current Building Only</p>
+              </div>
+            </div>
+            <div class="chart-shell donut-shell">
+              <canvas id="occupancyDonutChart" aria-label="Occupancy donut chart"></canvas>
+              <div class="donut-center">
+                <strong id="occupancyPercent">0%</strong>
+                <span id="occupancyRooms">0 / 0 rooms</span>
+              </div>
+            </div>
+          </article>
+          <article class="visual-card premium-chart-card">
+            <div class="visual-section-header">
+              <div>
+                <h3>Payment Status</h3>
+                <p class="muted-copy">Latest invoice state</p>
+              </div>
+            </div>
+            <div class="chart-shell donut-shell">
+              <canvas id="paymentStatusChart" aria-label="Payment status chart"></canvas>
+            </div>
+          </article>
+        </section>
+
+        <section class="visual-card premium-chart-card">
+          <div class="visual-section-header">
+            <div>
+              <h3>Revenue Performance</h3>
+              <p class="muted-copy">Rent collected, pending rent, expenses, and profit from real records</p>
+            </div>
+          </div>
+          <div class="chart-shell revenue-shell">
+            <canvas id="revenueBarChart" aria-label="Revenue bar graph"></canvas>
+          </div>
+        </section>
+
+        <section class="analytics-insight-grid">
+          <article class="visual-card insight-card">
+            <span>Highest Usage Room</span>
+            <strong id="highestElectricityRoom">-</strong>
+            <p id="highestElectricityDetail">No electricity readings yet.</p>
+          </article>
+          <article class="visual-card insight-card">
+            <span>Lowest Usage Room</span>
+            <strong id="lowestElectricityRoom">-</strong>
+            <p id="lowestElectricityDetail">No electricity readings yet.</p>
+          </article>
+          <article class="visual-card insight-card">
+            <span>Total Electricity Billed</span>
+            <strong id="totalElectricityBilled">Rs. 0</strong>
+            <p>From saved room electricity records</p>
+          </article>
+        </section>
+
+        <section class="visual-card occupancy-grid-card">
+          <div class="visual-section-header">
+            <div>
+              <h3>Real Room Status Grid</h3>
+              <p class="muted-copy">Only rooms saved in Room Management appear here.</p>
+            </div>
+          </div>
+          <div class="room-legend" aria-label="Room status legend">
+            <span><i class="legend-dot occupied-dot"></i>Fully Occupied</span>
+            <span><i class="legend-dot pending-dot"></i>Partially Occupied</span>
+            <span><i class="legend-dot vacant-dot"></i>Vacant</span>
+          </div>
+          <div id="occupancyGrid" class="occupancy-grid"></div>
+        </section>
+
+        <section class="visual-card premium-chart-card">
+          <div class="visual-section-header">
+            <div>
+              <h3>Building Performance</h3>
+              <p class="muted-copy">Occupancy and revenue by building</p>
+            </div>
+          </div>
+          <div id="buildingPerformanceGrid" class="building-performance-grid"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="auth-client.js?v=phase1-session"></script>
+  <script src="script.js?v=phase4-electricity"></script>
+</body>
+</html>

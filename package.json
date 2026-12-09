@@ -1,0 +1,16 @@
+{
+  "name": "pg-management-web-app",
+  "version": "1.0.0",
+  "description": "A simple beginner-friendly PG management web app.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test:security": "node --test tests/security.test.js",
+    "test:finance": "node --test tests/finance.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "3.0.3",
+    "express": "^4.18.3"
+  }
+}
